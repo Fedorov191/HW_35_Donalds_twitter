@@ -1,6 +1,15 @@
 import {createAsyncThunk, createSlice, type PayloadAction} from "@reduxjs/toolkit";
 import type {QuoteState} from "../utils/types";
 
+export const fetchRequest = createAsyncThunk(
+    'quote/fetchQuote',
+    async () => {
+        const response = await fetch("https://api.whatdoestrumpthink.com/api/v1/quotes/random")
+        if (!response.ok) throw new Error("Error!")
+        const data = await response.json()
+        return data.message
+
+    })
 const initialState: QuoteState = {
     quotes: [],
     text:""
@@ -24,6 +33,7 @@ const contentSlice = createSlice({
             })
             .addCase(fetchRequest.fulfilled, (state, action) => {
                 state.quotes.push(action.payload|| state.text)
+                state.text=""
             })
     }
 })
@@ -31,13 +41,4 @@ const contentSlice = createSlice({
 export const {getQuote} = contentSlice.actions
 export const quoteReducer = contentSlice.reducer
 
-export const fetchRequest = createAsyncThunk(
-    'quote/fetchQuote',
-    async () => {
-        const response = await fetch("https://api.whatdoestrumpthink.com/api/v1/quotes/random")
-        if (!response.ok) throw new Error("Error!")
-        const data = await response.json()
-        return data.message
 
-    }
-)
